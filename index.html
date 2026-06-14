@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVENTRIX Attendance Scanner</title>
+
+<script src="https://unpkg.com/@zxing/library@latest"></script>
+
+<style>
+body{
+  font-family:Arial;
+  text-align:center;
+  padding:20px;
+}
+
+video{
+  width:100%;
+  max-width:450px;
+  border:2px solid #000;
+  border-radius:10px;
+}
+
+#result{
+  margin-top:20px;
+  font-size:20px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>EVENTRIX Attendance Scanner</h2>
+
+<video id="video"></video>
+
+<div id="result">Ready to Scan</div>
+
+<script>
+
+const API =
+"https://script.google.com/macros/s/AKfycbxOAp_16ziQYKM-7czyahyCFyiUc1TaH-Tdw8vUI3Bs4KELgs2i7BTORVk6t8sifhLY/exec";
+
+const codeReader = new ZXing.BrowserQRCodeReader();
+
+let lastScan = "";
+
+codeReader.decodeFromVideoDevice(
+  null,
+  'video',
+  (result, err) => {
+
+    if (result) {
+
+      const regId = result.text;
+
+      if (regId === lastScan) return;
+
+      lastScan = regId;
+
+      document.getElementById("result").innerHTML =
+      "Scanning: " + regId;
+
+      fetch(
+        API + "?regid=" +
+        encodeURIComponent(regId)
+      )
+      .then(r => r.text())
+      .then(data => {
+
+        document.getElementById("result").innerHTML =
+        data;
+
+        setTimeout(() => {
+          lastScan = "";
+        }, 3000);
+
+      });
+
+    }
+
+  }
+);
+
+</script>
+
+</body>
+</html>
